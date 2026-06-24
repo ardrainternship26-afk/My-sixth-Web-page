@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aesthetic To-Do List</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#c2e9fb,#f9d5ec,#d4fc79);
+    padding:20px;
+}
+
+.container{
+    width:450px;
+    background:rgba(255,255,255,0.25);
+    backdrop-filter:blur(12px);
+    border-radius:25px;
+    padding:30px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.15);
+}
+
+h1{
+    text-align:center;
+    color:#6c63ff;
+    margin-bottom:20px;
+}
+
+.input-area{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    outline:none;
+    font-size:15px;
+}
+
+button{
+    border:none;
+    border-radius:12px;
+    padding:10px 15px;
+    cursor:pointer;
+    color:white;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.add-btn{
+    background:#7b68ee;
+}
+
+.filters{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:20px 0;
+}
+
+.filter-btn{
+    background:#ff7aa2;
+}
+
+ul{
+    list-style:none;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(255,255,255,0.45);
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+}
+
+.task-text{
+    cursor:pointer;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:green;
+    font-weight:bold;
+}
+
+.delete-btn{
+    background:#ff5c5c;
+}
+
+.error{
+    color:red;
+    font-size:14px;
+    margin-top:8px;
+    text-align:center;
+}
+
+.emoji{
+    text-align:center;
+    margin-top:15px;
+    font-size:24px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🌸 My To-Do List 💖</h1>
+
+    <div class="input-area">
+        <input type="text" id="taskInput"
+        placeholder="Enter a task...">
+        <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <p id="error" class="error"></p>
+
+    <div class="filters">
+        <button class="filter-btn" onclick="filterTasks('all')">All</button>
+        <button class="filter-btn" onclick="filterTasks('active')">Active</button>
+        <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <div class="emoji">✨📝🌷</div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+renderTasks();
+
+function saveTasks(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask(){
+
+    let input = document.getElementById("taskInput");
+    let taskText = input.value.trim();
+    let error = document.getElementById("error");
+
+    // Regex Validation
+    let regex = /^[A-Za-z0-9\s.,!?'-]{3,50}$/;
+
+    if(!regex.test(taskText)){
+        error.innerHTML =
+        "Task must be 3-50 characters and contain valid text.";
+        return;
+    }
+
+    error.innerHTML = "";
+
+    tasks.push({
+        text: taskText,
+        completed: false
+    });
+
+    input.value = "";
+
+    saveTasks();
+    renderTasks();
+}
+
+function renderTasks(){
+
+    let taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    let filteredTasks = tasks.filter(task => {
+
+        if(currentFilter === "active")
+            return !task.completed;
+
+        if(currentFilter === "completed")
+            return task.completed;
+
+        return true;
+    });
+
+    filteredTasks.forEach((task,index)=>{
+
+        let li = document.createElement("li");
+
+        let span = document.createElement("span");
+        span.textContent = task.text;
+        span.className = "task-text";
+
+        if(task.completed){
+            span.classList.add("completed");
+        }
+
+        span.onclick = () =>{
+            let originalIndex = tasks.findIndex(
+                t => t.text === task.text &&
+                t.completed === task.completed
+            );
+
+            tasks[originalIndex].completed =
+            !tasks[originalIndex].completed;
+
+            saveTasks();
+            renderTasks();
+        };
+
+        let delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.className = "delete-btn";
+
+        delBtn.onclick = () => {
+
+            let originalIndex = tasks.findIndex(
+                t => t.text === task.text &&
+                t.completed === task.completed
+            );
+
+            tasks.splice(originalIndex,1);
+
+            saveTasks();
+            renderTasks();
+        };
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+
+        taskList.appendChild(li);
+    });
+}
+
+function filterTasks(type){
+    currentFilter = type;
+    renderTasks();
+}
+
+</script>
+
+</body>
+</html>
